@@ -1,0 +1,83 @@
+ROS-PX4-BRIDGE GUIDE
+
+
+
+
+
+Install PX4
+
+Install ROS2
+
+Install uXRCE-DDS Agent
+
+Install VINS
+
+Terminal 1:
+export GZ_SIM_RESOURCE_PATH="${GZ_SIM_RESOURCE_PATH}:${HOME}/Desktop/gz-worlds/gazebo_models"
+export IGN_GAZEBO_RESOURCE_PATH="${GZ_SIM_RESOURCE_PATH}"
+
+cd ~/PX4-killme/PX4-Autopilot
+PX4_GZ_WORLD=BMA make px4_sitl gz_advanced_plane
+
+Terminal 2:
+MicroXRCEAgent udp4 -p 8888
+
+Terminal 3:
+
+source /opt/ros/humble/setup.bash
+
+ros2 run ros_gz_bridge parameter_bridge \
+/world/baylands/model/advanced_plane_0/link/camera_link/sensor/imager/image@sensor_msgs/msg/Image[gz.msgs.Image \
+/world/baylands/model/advanced_plane_0/link/camera_link/sensor/imager/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo \
+/world/baylands/model/advanced_plane_0/link/camera_link/sensor/camera_imu/imu@sensor_msgs/msg/Imu[gz.msgs.IMU
+
+ros2 topic hz /world/baylands/model/advanced_plane_0/link/camera_link/sensor/imager/image
+ros2 topic hz /world/baylands/model/advanced_plane_0/link/camera_link/sensor/camera_imu/imu
+ 
+Termianl 4:
+cd ~/vins_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+ 
+ros2 run vins vins_node ~/vins_ws/src/VINS-Fusion-ROS2-humble-arm/config/simulation/mono_imu_gazebo_live.yaml
+ 
+Terminal 5:
+cd ~/px4_ros2_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+ros2 run vins_px4_bridge vins_to_px4
+ 
+Terminal 6:
+ 
+rviz2
+ 
+Terminal 7:
+source /opt/ros/humble/setup.bash
+source ~/px4_ros2_ws/install/setup.bash
+
+ros2 run px4_ros2_fixed_wing_flight fly_gps_denied_poc
+ 
+
+
+
+
+
+Checking commands:
+
+ros2 topic hz /world/baylands/model/advanced_plane_0/link/camera_link/sensor/imager/image
+
+
+ros2 run ros_gz_bridge parameter_bridge \
+/world/BMA/model/advanced_plane_0/link/camera_link/sensor/camera/image@sensor_msgs/msg/Image[gz.msgs.Image \
+/world/BMA/model/advanced_plane_0/link/camera_link/sensor/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo \
+/world/BMA/model/advanced_plane_0/link/base_link/sensor/imu_sensor/imu@sensor_msgs/msg/Imu[gz.msgs.IMU
+ 
+ 
+ ros2 run ros_gz_bridge parameter_bridge \
+/world/BMA/model/advanced_plane_0/link/camera_link/sensor/camera/image@sensor_msgs/msg/Image[gz.msgs.Image \
+/world/BMA/model/advanced_plane_0/link/camera_link/sensor/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo \
+/world/BMA/model/advanced_plane_0/link/camera_link/sensor/camera_imu/imu@sensor_msgs/msg/Imu[gz.msgs.IMU
+ 
+ 
+ 
+ 
